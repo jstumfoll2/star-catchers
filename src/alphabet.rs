@@ -24,7 +24,7 @@ impl Letter {
     }
 
     /// "B says buh. Buh, buh, ball!" If the player's name starts with this letter, it's
-    /// mentioned too: "...And Sebastian!"
+    /// mentioned too: "...And Sam!"
     pub fn teach(&self, player: &str) -> String {
         let s = self.sound();
         let starts_name = player.chars().next().map(|c| c.to_ascii_uppercase()) == Some(self.letter);

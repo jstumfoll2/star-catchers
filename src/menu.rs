@@ -5,7 +5,7 @@ use crate::ctx::Ctx;
 use crate::alphabet::{self, capitalize};
 use macroquad::prelude::*;
 
-/// "Sebastian's Game", or "James' Game" for a name ending in s.
+/// "Sam's Game", or "James' Game" for a name ending in s.
 fn title(ctx: &Ctx) -> String {
     let name = &ctx.name;
     if ctx.versus.is_some() {
