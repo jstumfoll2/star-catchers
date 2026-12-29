@@ -1,6 +1,6 @@
 # Star Catchers
 
-A touch-screen learning game for a 4-year-old (made for Sam): every right answer catches a star.
+A touch-screen learning game for a 4-year-old: every right answer catches a star.
 It's written in Rust with [macroquad](https://macroquad.rs).
 Everything is drawn with code and all sound effects are synthesized. The voice is
 [Piper](https://github.com/rhasspy/piper), a natural-sounding text-to-speech engine that runs offline.

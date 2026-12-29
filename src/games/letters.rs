@@ -1,5 +1,5 @@
 //! Find the letter: a picture clue appears ("ball"), the voice says the letter and its sound
-//! ("Find the letter B! Buh, buh, ball!"), and Sam drags the matching letter onto
+//! ("Find the letter B! Buh, buh, ball!"), and the player drags the matching letter onto
 //! the picture. Tapping a letter just says its name and sound.
 //! Starts with a handful of letters and slowly adds more.
 //!

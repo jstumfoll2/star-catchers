@@ -12,7 +12,7 @@
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 pub struct Player {
@@ -91,16 +91,18 @@ pub fn path() -> PathBuf {
     }
 }
 
-/// The game used to be called "Sam's Game" and kept players in
-/// `%APPDATA%\sams-game`. The first time, copy that file over so nobody loses their stars.
+/// The game used to be named after its first player ("Sam's Game") and kept players in a folder
+/// like `%APPDATA%\sams-game`. The first time, copy that file over so nobody loses their stars.
 fn move_old_file() {
     if std::env::args().any(|a| a == "--players") {
         return; // a test file: leave the real ones alone
     }
     let Some(appdata) = std::env::var_os("APPDATA") else { return };
-    let old = PathBuf::from(appdata).join("sams-game").join("players.json");
     let new = path();
-    if old.exists() && !new.exists() {
+    if new.exists() {
+        return;
+    }
+    if let Some(old) = find_old_file(Path::new(&appdata)) {
         if let Some(dir) = new.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
@@ -109,6 +111,22 @@ fn move_old_file() {
             Err(e) => crate::log::line(&format!("couldn't copy players from {}: {e}", old.display())),
         }
     }
+}
+
+/// Look in `appdata` for a players file from the old game: a folder called `<name>s-game` whose
+/// `players.json` really is a list of players (some other program could use a folder like that).
+fn find_old_file(appdata: &Path) -> Option<PathBuf> {
+    std::fs::read_dir(appdata)
+        .ok()?
+        .flatten()
+        .filter(|entry| entry.file_name().to_string_lossy().ends_with("s-game"))
+        .map(|entry| entry.path().join("players.json"))
+        .find(|file| {
+            std::fs::read_to_string(file)
+                .ok()
+                .and_then(|text| serde_json::from_str::<Players>(&text).ok())
+                .is_some_and(|old| !old.players.is_empty())
+        })
 }
 
 /// Tidy up a typed name: trim spaces and capitalize each word ("sam" -> "Sam").
@@ -134,5 +152,21 @@ mod tests {
         let back: Players = serde_json::from_str(&text).unwrap();
         assert_eq!(back.players, ps.players);
         assert_eq!(tidy_name("  mary   jane "), "Mary Jane");
+    }
+
+    #[test]
+    fn finds_the_old_players_file() {
+        let appdata = std::env::temp_dir().join(format!("star-catchers-test-{}", std::process::id()));
+        let write = |folder: &str, text: &str| {
+            std::fs::create_dir_all(appdata.join(folder)).unwrap();
+            std::fs::write(appdata.join(folder).join("players.json"), text).unwrap();
+        };
+        write("chess-game", r#"{ "scores": [1, 2] }"#); // another program's file
+        write("star-catchers", r#"{ "players": [ { "name": "Ann" } ] }"#);
+        assert_eq!(find_old_file(&appdata), None);
+        write("sams-game", r#"{ "players": [ { "name": "Sam", "stars": 5 } ] }"#);
+        assert_eq!(find_old_file(&appdata), Some(appdata.join("sams-game").join("players.json")));
+        std::fs::remove_dir_all(&appdata).unwrap();
+        assert_eq!(find_old_file(&appdata), None);
     }
 }

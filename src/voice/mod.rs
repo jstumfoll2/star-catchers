@@ -1,4 +1,4 @@
-//! Talking! The game speaks every instruction, since Sam can't read yet.
+//! Talking! The game speaks every instruction, since the players can't read yet.
 //!
 //! Two voices:
 //! - **Piper** (`piper.rs`): a natural-sounding voice that runs offline. Used when it's

@@ -1,5 +1,5 @@
 //! The level picker shown after choosing a game: one big card per level.
-//! The current level glows, so Sam can just tap the glowing one.
+//! The current level glows, so a small child can just tap the glowing one.
 
 use crate::art::{self, Paint};
 use crate::ctx::Ctx;
